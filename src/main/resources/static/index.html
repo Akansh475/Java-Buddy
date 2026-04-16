@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Health Buddy</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI';
+            background: #eef2f7;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 20px;
+        }
+
+        .container {
+            width: 500px;
+            margin: auto;
+        }
+
+        input {
+            padding: 10px;
+            margin: 5px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .add-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .card {
+            background: white;
+            margin: 12px;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            text-align: left;
+        }
+
+        .title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .cal {
+            color: #555;
+        }
+
+        .btn-group {
+            margin-top: 10px;
+        }
+
+        .btn-group button {
+            margin-right: 8px;
+        }
+
+        .analyze-btn {
+            background: #007bff;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        #search {
+            width: 60%;
+        }
+
+        .empty {
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Health Buddy 🧠</h1>
+
+<div class="container">
+
+    <!-- Add Product -->
+    <h3>Add Product</h3>
+    <input id="name" placeholder="Name">
+    <input id="calories" type="number" placeholder="Calories">
+    <br>
+    <button class="add-btn" onclick="addProduct()">Add Product</button>
+
+    <!-- Search -->
+    <h3>Search</h3>
+    <input id="search" placeholder="Search..." onkeyup="loadProducts()">
+
+    <!-- Product List -->
+    <h3>Products</h3>
+    <div id="list"></div>
+
+</div>
+
+<script>
+
+const API = "http://localhost:8080/api/products";
+
+const nameInput = document.getElementById("name");
+const caloriesInput = document.getElementById("calories");
+
+// ➕ Add Product
+function addProduct() {
+    const name = nameInput.value.trim();
+    const calories = caloriesInput.value;
+
+    if(!name || !calories){
+        alert("Enter all fields");
+        return;
+    }
+
+    fetch(API, {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ name, calories })
+    })
+    .then(() => {
+        nameInput.value = "";
+        caloriesInput.value = "";
+        loadProducts();
+    });
+}
+
+// 📦 Load Products
+function loadProducts() {
+    fetch(API)
+    .then(res => res.json())
+    .then(data => {
+        const list = document.getElementById("list");
+        const search = document.getElementById("search").value.toLowerCase();
+
+        list.innerHTML = "";
+
+        const filtered = data.filter(p =>
+            p.name.toLowerCase().includes(search)
+        );
+
+        if(filtered.length === 0){
+            list.innerHTML = "<p class='empty'>No products found</p>";
+            return;
+        }
+
+        filtered.forEach(p => {
+            const div = document.createElement("div");
+            div.className = "card";
+
+            const caloriesValue = p.calories ?? p.calorie ?? "N/A";
+
+            div.innerHTML = `
+                <div class="title">${p.name}</div>
+                <div class="cal">${caloriesValue} calories</div>
+
+                <div class="btn-group">
+                    <button class="analyze-btn" onclick="openAnalyzePage(${p.id})">
+                        Analyze
+                    </button>
+
+                    <button class="delete-btn" onclick="deleteProduct(${p.id})">
+                        Delete
+                    </button>
+                </div>
+            `;
+
+            list.appendChild(div);
+        });
+    });
+}
+
+// ❌ Delete
+function deleteProduct(id){
+    fetch(`${API}/${id}`, {method:"DELETE"})
+    .then(() => loadProducts());
+}
+
+// 🔍 Open Analyze Page
+function openAnalyzePage(id){
+    window.location.href = `analyze.html?id=${id}`;
+}
+
+// Initial Load
+loadProducts();
+
+</script>
+
+</body>
+</html>

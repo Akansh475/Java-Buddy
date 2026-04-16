@@ -12,6 +12,8 @@ public class Product {
 
     private String name;
 
+    private int calories;
+
     @ManyToMany(cascade = CascadeType.ALL)
     @JoinTable(
         name = "product_ingredients",
@@ -20,29 +22,15 @@ public class Product {
     )
     private List<Ingredient> ingredients;
 
-    // ✅ GETTERS & SETTERS
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
 
-    public int getId() {
-        return id;
-    }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
 
-    public void setId(int id) {
-        this.id = id;
-    }
+    public int getCalories() { return calories; }
+    public void setCalories(int calories) { this.calories = calories; }
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public List<Ingredient> getIngredients() {
-        return ingredients;
-    }
-
-    public void setIngredients(List<Ingredient> ingredients) {
-        this.ingredients = ingredients;
-    }
+    public List<Ingredient> getIngredients() { return ingredients; }
+    public void setIngredients(List<Ingredient> ingredients) { this.ingredients = ingredients; }
 }

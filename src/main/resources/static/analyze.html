@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Analysis</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef2f7;
+            text-align: center;
+        }
+
+        .card {
+            background: white;
+            width: 400px;
+            margin: 60px auto;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .healthy { color: green; }
+        .moderate { color: orange; }
+        .unhealthy { color: red; }
+
+        button {
+            margin-top: 20px;
+            padding: 8px 15px;
+            border: none;
+            background: #007bff;
+            color: white;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2 id="name"></h2>
+    <p id="calories"></p>
+
+    <h3 id="status"></h3>
+    <p id="score"></p>
+    <p id="reason"></p>
+
+    <button onclick="goBack()">Back</button>
+</div>
+
+<script>
+
+const API = "http://localhost:8080/api/products";
+
+const id = new URLSearchParams(window.location.search).get("id");
+
+// Product
+fetch(`${API}/${id}`)
+.then(res => res.json())
+.then(p => {
+    document.getElementById("name").innerText = p.name;
+    document.getElementById("calories").innerText = p.calories + " calories";
+});
+
+// Analysis
+fetch(`${API}/${id}/analyze`)
+.then(res => res.json())
+.then(data => {
+
+    const status = document.getElementById("status");
+
+    if(data.category === "Healthy"){
+        status.className = "healthy";
+    } else if(data.category === "Moderate"){
+        status.className = "moderate";
+    } else {
+        status.className = "unhealthy";
+    }
+
+    status.innerText = data.category;
+    document.getElementById("score").innerText = "Score: " + data.totalScore;
+    document.getElementById("reason").innerText = "Reason: " + data.reason;
+});
+
+function goBack(){
+    window.location.href = "index.html";
+}
+
+</script>
+
+</body>
+</html>

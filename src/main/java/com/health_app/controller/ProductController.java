@@ -20,25 +20,26 @@ public class ProductController {
     @Autowired
     private HealthAnalyzerService service;
 
-    // Create product
     @PostMapping
     public Product create(@RequestBody Product product) {
         return repo.save(product);
     }
 
-    // Get all
     @GetMapping
     public List<Product> getAll() {
         return repo.findAll();
     }
 
-    // Analyze
+    @GetMapping("/{id}")
+    public Product getById(@PathVariable int id) {
+        return repo.findById(id).orElse(null);
+    }
+
     @GetMapping("/{id}/analyze")
     public HealthReport analyze(@PathVariable int id) {
         return service.analyzeProduct(id);
     }
 
-    // Delete
     @DeleteMapping("/{id}")
     public String delete(@PathVariable int id) {
         repo.deleteById(id);

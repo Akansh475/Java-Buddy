@@ -2,7 +2,6 @@ package com.health_app.service;
 
 import com.health_app.model.*;
 import com.health_app.repository.ProductRepository;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -14,20 +13,28 @@ public class HealthAnalyzerService {
 
     public HealthReport analyzeProduct(int id) {
 
-        Product product = repo.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+        Product p = repo.findById(id).orElse(null);
 
-        int totalScore = product.getIngredients()
-                .stream()
-                .mapToInt(Ingredient::getHealthScore)
-                .sum();
+        if(p == null) {
+            return new HealthReport("Unknown", 0, "Product not found");
+        }
+
+        int score = p.getCalories();
 
         String category;
+        String reason;
 
-        if (totalScore > 80) category = "Healthy";
-        else if (totalScore > 50) category = "Moderate";
-        else category = "Unhealthy";
+        if(score > 200){
+            category = "Unhealthy";
+            reason = "High calories";
+        } else if(score > 100){
+            category = "Moderate";
+            reason = "Medium calories";
+        } else {
+            category = "Healthy";
+            reason = "Low calories";
+        }
 
-        return new HealthReport(product.getName(), totalScore, category);
+        return new HealthReport(category, score, reason);
     }
 }

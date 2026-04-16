@@ -2,41 +2,17 @@ package com.health_app.model;
 
 public class HealthReport {
 
-    private String productName;
-    private int totalScore;
     private String category;
+    private int totalScore;
+    private String reason;
 
-    // ✅ Constructor
-    public HealthReport(String productName, int totalScore, String category) {
-        this.productName = productName;
-        this.totalScore = totalScore;
+    public HealthReport(String category, int totalScore, String reason) {
         this.category = category;
-    }
-
-    // ✅ Getters
-
-    public String getProductName() {
-        return productName;
-    }
-
-    public int getTotalScore() {
-        return totalScore;
-    }
-
-    public String getCategory() {
-        return category;
-    }
-
-    // (Optional but good practice)
-    public void setProductName(String productName) {
-        this.productName = productName;
-    }
-
-    public void setTotalScore(int totalScore) {
         this.totalScore = totalScore;
+        this.reason = reason;
     }
 
-    public void setCategory(String category) {
-        this.category = category;
-    }
+    public String getCategory() { return category; }
+    public int getTotalScore() { return totalScore; }
+    public String getReason() { return reason; }
 }
