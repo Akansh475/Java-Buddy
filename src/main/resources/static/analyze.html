@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <meta charset="UTF-8">
     <title>Analysis</title>
@@ -13,24 +14,62 @@
 
         .card {
             background: white;
-            width: 400px;
-            margin: 60px auto;
-            padding: 20px;
+            width: 450px;
+            margin: 40px auto;
+            padding: 25px;
             border-radius: 12px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.1);
         }
 
-        .healthy { color: green; }
-        .moderate { color: orange; }
-        .unhealthy { color: red; }
+        .healthy {
+            color: green;
+        }
+
+        .moderate {
+            color: orange;
+        }
+
+        .unhealthy {
+            color: red;
+        }
 
         button {
             margin-top: 20px;
-            padding: 8px 15px;
+            padding: 10px 18px;
             border: none;
             background: #007bff;
             color: white;
             border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        #extra-info {
+            margin-top: 25px;
+            text-align: left;
+        }
+
+        #extra-info h4 {
+            margin-top: 20px;
+            color: #333;
+        }
+
+        #extra-info ul {
+            padding-left: 20px;
+        }
+
+        #extra-info li {
+            margin: 6px 0;
+        }
+
+        .badge {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: #28a745;
+            color: white;
+            font-weight: bold;
         }
     </style>
 </head>
@@ -38,14 +77,34 @@
 <body>
 
 <div class="card">
-    <h2 id="name"></h2>
-    <p id="calories"></p>
 
-    <h3 id="status"></h3>
-    <p id="score"></p>
+    <h1 id="name"></h1>
+
+    <h2 id="calories"></h2>
+
+    <h2 id="status"></h2>
+
+    <h3 id="score"></h3>
+
     <p id="reason"></p>
 
+    <div id="badge"></div>
+
+    <div id="extra-info">
+
+        <h4>⚠ Risk Factors</h4>
+        <ul id="risks"></ul>
+
+        <h4>🥗 Better Alternatives</h4>
+        <ul id="alternatives"></ul>
+
+        <h4>💡 Health Tips</h4>
+        <ul id="tips"></ul>
+
+    </div>
+
     <button onclick="goBack()">Back</button>
+
 </div>
 
 <script>
@@ -54,13 +113,17 @@ const API = "http://localhost:8080/api/products";
 
 const id = new URLSearchParams(window.location.search).get("id");
 
-// Product
+// Product Details
 fetch(`${API}/${id}`)
 .then(res => res.json())
 .then(p => {
+
     document.getElementById("name").innerText = p.name;
-    document.getElementById("calories").innerText = p.calories + " calories";
+
+    document.getElementById("calories").innerText =
+        p.calories + " calories";
 });
+
 
 // Analysis
 fetch(`${API}/${id}/analyze`)
@@ -69,19 +132,97 @@ fetch(`${API}/${id}/analyze`)
 
     const status = document.getElementById("status");
 
+    // Status Colors
     if(data.category === "Healthy"){
         status.className = "healthy";
-    } else if(data.category === "Moderate"){
+    }
+    else if(data.category === "Moderate"){
         status.className = "moderate";
-    } else {
+    }
+    else{
         status.className = "unhealthy";
     }
 
+    // Main Data
     status.innerText = data.category;
-    document.getElementById("score").innerText = "Score: " + data.totalScore;
-    document.getElementById("reason").innerText = "Reason: " + data.reason;
+
+    document.getElementById("score").innerText =
+        "Score: " + data.totalScore;
+
+    document.getElementById("reason").innerText =
+        "Reason: " + data.reason;
+
+    // Arrays
+    const risks = [];
+    const alternatives = [];
+    const tips = [];
+
+    // Intelligent Suggestions
+    if(data.category === "Unhealthy"){
+
+        risks.push("High processed food content");
+        risks.push("Excess calories");
+        risks.push("Possible unhealthy ingredients");
+
+        alternatives.push("Oats");
+        alternatives.push("Whole Wheat Pasta");
+        alternatives.push("Fresh Salad");
+        alternatives.push("Fruit Bowl");
+
+        tips.push("Avoid consuming daily");
+        tips.push("Drink more water");
+        tips.push("Prefer fresh homemade meals");
+
+        document.getElementById("badge").innerHTML =
+            `<div class="badge" style="background:red;">
+                Not Recommended for Daily Consumption
+            </div>`;
+    }
+
+    else if(data.category === "Moderate"){
+
+        risks.push("Medium calorie content");
+
+        alternatives.push("Brown Bread");
+        alternatives.push("Healthy Sandwich");
+        alternatives.push("Vegetable Soup");
+
+        tips.push("Consume in moderation");
+        tips.push("Balance with healthy foods");
+
+        document.getElementById("badge").innerHTML =
+            `<div class="badge" style="background:orange;">
+                Consume Occasionally
+            </div>`;
+    }
+
+    else{
+
+        alternatives.push("Continue healthy eating");
+
+        tips.push("Good choice for regular diet");
+        tips.push("Maintain balanced nutrition");
+
+        document.getElementById("badge").innerHTML =
+            `<div class="badge">
+                Healthy Choice
+            </div>`;
+    }
+
+    // Render Lists
+    document.getElementById("risks").innerHTML =
+        risks.map(r => `<li>${r}</li>`).join("");
+
+    document.getElementById("alternatives").innerHTML =
+        alternatives.map(a => `<li>${a}</li>`).join("");
+
+    document.getElementById("tips").innerHTML =
+        tips.map(t => `<li>${t}</li>`).join("");
+
 });
 
+
+// Back Button
 function goBack(){
     window.location.href = "index.html";
 }
